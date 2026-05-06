@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kitchen Dash | Grill & Thrill</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;900&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #f97316;
+            --bg-dark: #020617;
+            --neon-blue: #38bdf8;
+            --transition-speed: 1.5s;
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            text-align: center;
+            overflow-x: hidden;
+            margin: 0;
+            transition: background var(--transition-speed) ease-in-out;
+            min-height: 100vh;
+        }
+
+        /* NAVIGATION */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 8%;
+            background: rgba(2, 6, 23, 0.98);
+            border-bottom: 2px solid var(--primary);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        nav h1 { font-family: 'Orbitron'; color: var(--primary); font-size: 1.4rem; letter-spacing: 2px; }
+
+        .nav-links a { 
+            color: white; 
+            margin-left: 25px; 
+            text-decoration: none; 
+            font-size: 0.85rem; 
+            font-weight: 700; 
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover { color: var(--primary); text-shadow: 0 0 10px var(--primary); }
+
+        /* GAME LAYOUT */
+        .game-container {
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            font-family: 'Orbitron';
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 5px solid var(--primary);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        #score, #highScore { color: var(--primary); font-size: 1.4rem; }
+        #levelText { color: var(--neon-blue); font-size: 0.8rem; letter-spacing: 1px; }
+
+        canvas {
+            background: rgba(0, 0, 0, 0.3);
+            border: 4px solid var(--primary);
+            border-radius: 15px;
+            box-shadow: 0 0 40px rgba(249, 115, 22, 0.2);
+            width: 100%;
+            height: auto;
+            cursor: pointer;
+        }
+
+        /* INSTRUCTIONS */
+        .instructions-box {
+            background: rgba(15, 23, 42, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            border: 1px solid rgba(249, 115, 22, 0.3);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            text-align: left;
+        }
+
+        .instructions-box h3 { color: var(--primary); font-family: 'Orbitron'; margin: 0 0 10px 0; grid-column: 1 / -1; }
+
+        .inst-item { font-size: 0.85rem; line-height: 1.5; color: #cbd5e1; }
+        .inst-item b { color: #fff; border-bottom: 1px solid var(--neon-blue); }
+
+        .btn {
+            background: var(--primary);
+            border: none;
+            color: white;
+            padding: 18px 50px;
+            font-family: 'Orbitron';
+            font-weight: 900;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 6px 0 #9a3412;
+            text-transform: uppercase;
+        }
+
+        .btn:hover { transform: scale(1.05) translateY(-3px); background: #fb923c; }
+        .btn:active { transform: translateY(3px); box-shadow: none; }
+    </style>
+</head>
+<body id="gameBody">
+
+<nav>
+    <h1>GRILL & THRILL</h1>
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">Our Story</a>
+        <a href="menu.html">Menu</a>
+        <a href="game.html" style="color: var(--primary);">Game Zone</a>
+    </div>
+</nav>
+
+<div class="game-container">
+    <div class="hud">
+        <div>SCORE: <span id="score">0</span></div>
+        <div id="levelText">ZONE: KITCHEN CLASH</div>
+        <div>BEST: <span id="highScore">0</span></div>
+    </div>
+
+    <canvas id="gameCanvas" width="800" height="300"></canvas>
+
+    <div class="instructions-box">
+        <h3>CONTROLS & INTEL</h3>
+        <div class="inst-item"><b>JUMP:</b> Tap the <b>Grill</b> or press <b>SPACE</b> to leap.</div>
+        <div class="inst-item"><b>LEVEL UP:</b> Background shifts at <b>10, 20, and 30</b> points.</div>
+        <div class="inst-item"><b>DANGER:</b> One touch of the <b>Fire 🔥</b> ends your shift.</div>
+        <div class="inst-item"><b>THRIVE:</b> The speed increases as the grill gets hotter!</div>
+    </div>
+
+    <button class="btn" id="startBtn">Initialize Dash</button>
+</div>
+
+<script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const startBtn = document.getElementById("startBtn");
+    const scoreEl = document.getElementById("score");
+    const highEl = document.getElementById("highScore");
+    const levelEl = document.getElementById("levelText");
+    const body = document.getElementById("gameBody");
+
+    let score = 0;
+    let highScore = localStorage.getItem('burgerHighScore') || 0;
+    highEl.innerText = highScore;
+    
+    let gameActive = false;
+    let gameSpeed = 6;
+    let frame = 0;
+
+    const backgrounds = [
+        "linear-gradient(to bottom, #0f172a, #020617)", // Level 1
+        "linear-gradient(to bottom, #4a044e, #1e1b4b)", // Level 2
+        "linear-gradient(to bottom, #064e3b, #020617)", // Level 3
+        "linear-gradient(45deg, #450a0a, #020617)"      // Level 4
+    ];
+
+    const burger = {
+        x: 100,
+        y: 200,
+        width: 45,
+        height: 45,
+        gravity: 0.85,
+        lift: -16,
+        velocity: 0,
+        jump() {
+            if (this.y >= 200) { 
+                this.velocity = this.lift;
+            }
+        }
+    };
+
+    let obstacles = [];
+
+    function spawnObstacle() {
+        // Dynamic spawn timer based on speed
+        let spawnRate = Math.max(40, 90 - (gameSpeed * 2));
+        if (frame % Math.floor(spawnRate) === 0) {
+            obstacles.push({
+                x: canvas.width,
+                y: 215,
+                width: 30,
+                height: 30
+            });
+        }
+    }
+
+    function updateLevelVisuals() {
+        if (score >= 30) {
+            body.style.background = backgrounds[3];
+            levelEl.innerText = "ZONE: HELL'S KITCHEN";
+        } else if (score >= 20) {
+            body.style.background = backgrounds[2];
+            levelEl.innerText = "ZONE: NEON FOREST";
+        } else if (score >= 10) {
+            body.style.background = backgrounds[1];
+            levelEl.innerText = "ZONE: MOUNTAIN PEAK";
+        } else {
+            body.style.background = backgrounds[0];
+            levelEl.innerText = "ZONE: KITCHEN CLASH";
+        }
+    }
+
+    function update() {
+        if (!gameActive) return;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        frame++;
+        gameSpeed += 0.0012; // Slow gradual speed increase
+
+        // DRAW CONVEYOR BELT
+        ctx.strokeStyle = "rgba(249, 115, 22, 0.4)";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(0, 255);
+        ctx.lineTo(canvas.width, 255);
+        ctx.stroke();
+
+        // BURGER LOGIC
+        burger.velocity += burger.gravity;
+        burger.y += burger.velocity;
+        
+        if (burger.y > 200) {
+            burger.y = 200;
+            burger.velocity = 0;
+        }
+
+        // Draw Burger Emoji
+        ctx.font = "45px Arial";
+        ctx.fillText("🍔", burger.x, burger.y + 40);
+
+        // OBSTACLE LOGIC
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+            obstacles[i].x -= gameSpeed;
+
+            // Draw Fire Emoji
+            ctx.font = "35px Arial";
+            ctx.fillText("🔥", obstacles[i].x, obstacles[i].y + 30);
+
+            // COLLISION DETECTION (Pixel Perfect Tuning)
+            if (
+                burger.x + 35 > obstacles[i].x && 
+                burger.x < obstacles[i].x + 25 &&
+                burger.y + 35 > obstacles[i].y
+            ) {
+                gameOver();
+            }
+
+            // Remove off-screen and increment score
+            if (obstacles[i].x < -50) {
+                obstacles.splice(i, 1);
+                score++;
+                scoreEl.innerText = score;
+                updateLevelVisuals();
+            }
+        }
+
+        spawnObstacle();
+        requestAnimationFrame(update);
+    }
+
+    function gameOver() {
+        gameActive = false;
+        if (score > highScore) {
+            highScore = score;
+            localStorage.setItem('burgerHighScore', highScore);
+            highEl.innerText = highScore;
+        }
+        alert("GAME OVER! \nThe grill was too hot. \nScore: " + score);
+        resetGame();
+    }
+
+    function resetGame() {
+        score = 0;
+        scoreEl.innerText = 0;
+        gameSpeed = 6;
+        obstacles = [];
+        burger.y = 200;
+        burger.velocity = 0;
+        frame = 0;
+        updateLevelVisuals();
+        startBtn.style.display = "inline-block";
+    }
+
+    startBtn.addEventListener("click", () => {
+        gameActive = true;
+        startBtn.style.display = "none";
+        update();
+    });
+
+    window.addEventListener("keydown", (e) => { 
+        if (e.code === "Space") {
+            e.preventDefault(); 
+            burger.jump(); 
+        }
+    });
+
+    canvas.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        burger.jump();
+    });
+
+    canvas.addEventListener("mousedown", (e) => {
+        burger.jump();
+    });
+</script>
+
+</body>
+</html>

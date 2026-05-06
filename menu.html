@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu | Grill & Thrill</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700&family=Orbitron:wght@600;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #f97316;
+            --primary-dark: #ea580c;
+            --bg-dark: #020617;
+            --card-bg: #0f172a;
+            --accent-green: #22c55e;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #f8fafc;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* NAVBAR (Consistent with other pages) */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 8%;
+            background: rgba(2, 6, 23, 0.95);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(249, 115, 22, 0.2);
+        }
+
+        nav h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: var(--primary);
+            letter-spacing: 3px;
+        }
+
+        .nav-links a {
+            color: white;
+            margin-left: 30px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover { color: var(--primary); }
+
+        /* HERO SECTION */
+        .menu-hero {
+            height: 45vh;
+            background: linear-gradient(rgba(2, 6, 23, 0.7), rgba(2, 6, 23, 1)),
+                        url('https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&q=80&w=1920');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .menu-hero h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            filter: drop-shadow(0 0 15px rgba(249, 115, 22, 0.4));
+        }
+
+        /* SECTION PADDING */
+        section { padding: 80px 8%; }
+
+        /* CATEGORY TITLE */
+        .category-header {
+            display: flex;
+            align-items: center;
+            margin: 60px 0 30px;
+        }
+
+        .category-header h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: white;
+            font-size: 2rem;
+            white-space: nowrap;
+            margin-right: 20px;
+        }
+
+        .category-header .line {
+            height: 2px;
+            background: linear-gradient(to right, var(--primary), transparent);
+            width: 100%;
+        }
+
+        /* MENU GRID */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        /* CARD STYLING */
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+        }
+
+        .card-img {
+            width: 100%;
+            height: 220px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.5s;
+        }
+
+        .card:hover .card-img img { transform: scale(1.1); }
+
+        /* PRICE TAG OVERLAY */
+        .price-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--primary);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 5px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .card-content {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .card h3 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--primary);
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            color: #94a3b8;
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+
+        /* BUTTONS */
+        .order-btn {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .order-btn:hover {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 0 20px rgba(249, 115, 22, 0.4);
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            background: #010409;
+            border-top: 1px solid var(--glass);
+            color: #475569;
+            font-size: 0.8rem;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <h1>Grill <span>&</span> Thrill</h1>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="about.html">Our Story</a>
+            <a href="menu.html">Menu</a>
+            <a href="game.html">Game Zone</a>
+        </div>
+    </nav>
+
+    <header class="menu-hero">
+        <h2>THE VAULT</h2>
+    </header>
+
+    <section>
+        <div class="category-header">
+            <h2>🔥 Legendary Burgers</h2>
+            <div class="line"></div>
+        </div>
+
+        <div class="menu-grid">
+            <div class="card">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd" alt="Classic">
+                    <div class="price-badge">₱120</div>
+                </div>
+                <div class="card-content">
+                    <h3>The Classic</h3>
+                    <p>Flame-grilled beef, secret sauce, and house-pickled greens on a brioche bun.</p>
+                    <a href="#" class="order-btn">Add to Order</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1600891964599-f61ba0e24092" alt="BBQ Bacon">
+                    <div class="price-badge">₱150</div>
+                </div>
+                <div class="card-content">
+                    <h3>Smokehouse BBQ</h3>
+                    <p>Double bacon, crispy onions, and our signature hickory BBQ glaze.</p>
+                    <a href="#" class="order-btn">Add to Order</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1550547660-d9450f859349" alt="Double Patty">
+                    <div class="price-badge">₱180</div>
+                </div>
+                <div class="card-content">
+                    <h3>Titan Double</h3>
+                    <p>Two massive patties for the true grill masters. Extreme protein loading.</p>
+                    <a href="#" class="order-btn">Add to Order</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="category-header">
+            <h2>🥩 Prime Cuts</h2>
+            <div class="line"></div>
+        </div>
+
+        <div class="menu-grid">
+            <div class="card">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1558030006-450675393462" alt="Steak">
+                    <div class="price-badge">₱350</div>
+                </div>
+                <div class="card-content">
+                    <h3>Cyber Ribeye</h3>
+                    <p>Hand-cut ribeye aged for 21 days. Seared at 800°F for the perfect crust.</p>
+                    <a href="#" class="order-btn">Add to Order</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d" alt="Chicken">
+                    <div class="price-badge">₱180</div>
+                </div>
+                <div class="card-content">
+                    <h3>Hickory Chicken</h3>
+                    <p>Marinated for 24 hours in herbs and citrus, wood-fire grilled.</p>
+                    <a href="#" class="order-btn">Add to Order</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="category-header">
+            <h2>🍟 Power Ups</h2>
+            <div class="line"></div>
+        </div>
+
+        <div class="menu-grid">
+            <div class="card">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1585238342024-78d387f4a707" alt="Fries">
+                    <div class="price-badge">₱90</div>
+                </div>
+                <div class="card-content">
+                    <h3>Plasma Fries</h3>
+                    <p>Double-fried potatoes smothered in our spicy melted cheese blend.</p>
+                    <a href="#" class="order-btn">Add to Order</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1608039755401-742074f0548d?auto=format&fit=crop&w=800" alt="Wings">
+                    <div class="price-badge">₱140</div>
+                </div>
+                <div class="card-content">
+                    <h3>Spicy Blitz Wings</h3>
+                    <p>Six buffalo wings with a kick that will restart your system.</p>
+                    <a href="#" class="order-btn">Add to Order</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-img">
+                    <img src="https://images.unsplash.com/photo-1577805947697-89e18249d767" alt="Shake">
+                    <div class="price-badge">₱100</div>
+                </div>
+                <div class="card-content">
+                    <h3>Mana Milkshake</h3>
+                    <p>Thick vanilla bean cream topped with honeycomb and salted caramel.</p>
+                    <a href="#" class="order-btn">Add to Order</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 GRILL & THRILL | ALL MENU PRICES ARE VAT INCLUSIVE</p>
+    </footer>
+
+</body>
+</html>

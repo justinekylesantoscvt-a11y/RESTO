@@ -1,0 +1,313 @@
+Here is your complete "Our Story" page with the live Google Map integrated. I have also kept the custom CSS filters so it maintains that cool, dark "Command Center" look.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Story | Grill & Thrill</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700&family=Orbitron:wght@600;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #f97316;
+            --primary-dark: #ea580c;
+            --bg-dark: #020617;
+            --card-bg: #0f172a;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #f8fafc;
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+
+        /* NAVBAR */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 8%;
+            background: rgba(2, 6, 23, 0.95);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(249, 115, 22, 0.2);
+        }
+
+        nav h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: var(--primary);
+            letter-spacing: 3px;
+        }
+
+        .nav-links a {
+            color: white;
+            margin-left: 30px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover { color: var(--primary); }
+
+        /* HERO */
+        .about-hero {
+            height: 60vh;
+            background: linear-gradient(rgba(2, 6, 23, 0.6), rgba(2, 6, 23, 1)),
+                        url('https://images.unsplash.com/photo-1555992336-03a23c2a3d0d?auto=format&fit=crop&q=80&w=1920');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .about-hero h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2rem, 6vw, 4rem);
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            filter: drop-shadow(0 0 10px rgba(249, 115, 22, 0.5));
+        }
+
+        /* CONTENT GRID */
+        .container {
+            padding: 100px 12%;
+        }
+
+        .story-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            margin-bottom: 80px;
+        }
+
+        .story-text h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: white;
+            margin-bottom: 25px;
+            font-size: 2.5rem;
+        }
+
+        .story-text span { color: var(--primary); }
+
+        .story-image img {
+            width: 100%;
+            border-radius: 20px;
+            border: 1px solid var(--primary);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        /* INFO CARDS */
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 80px;
+        }
+
+        .value-card {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: 0.3s;
+        }
+
+        .value-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-10px);
+        }
+
+        .value-card h3 {
+            color: var(--primary);
+            font-family: 'Orbitron', sans-serif;
+            margin-bottom: 15px;
+        }
+
+        /* CONTACT AREA & MAP */
+        .info-box {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(15px);
+            padding: 50px;
+            border-radius: 20px;
+            border: 1px solid rgba(249, 115, 22, 0.3);
+            text-align: center;
+        }
+
+        .info-box h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            margin-bottom: 30px;
+            color: var(--primary);
+        }
+
+        .contact-details {
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .contact-details p { margin: 10px 0; }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            font-size: 0.8rem;
+            border-radius: 5px;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            box-shadow: 0 0 20px var(--primary);
+            transform: scale(1.05);
+        }
+
+        /* LIVE MAP STYLING */
+        .map-wrapper {
+            margin-top: 20px;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid var(--primary);
+            height: 450px;
+            background: #000;
+            box-shadow: 0 0 30px rgba(249, 115, 22, 0.2);
+        }
+
+        .map-wrapper iframe {
+            width: 100%;
+            height: 100%;
+            filter: grayscale(100%) invert(90%) contrast(100%);
+            transition: 0.5s ease-in-out;
+        }
+
+        /* Hover to make map normal/readable */
+        .map-wrapper:hover iframe {
+            filter: grayscale(0%) invert(0%) contrast(100%);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .story-grid { grid-template-columns: 1fr; text-align: center; }
+            .btn-group { flex-direction: column; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <h1>Grill <span>&</span> Thrill</h1>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="about.html">Our Story</a>
+            <a href="menu.html">Menu</a>
+            <a href="game.html">Game Zone</a>
+        </div>
+    </nav>
+
+    <section class="about-hero">
+        <h2>🔥 The Legend</h2>
+    </section>
+
+    <div class="container">
+
+        <div class="story-grid">
+            <div class="story-text">
+                <h2>Where <span>Heat</span> Meets <span>Heart</span></h2>
+                <p>
+                    Grill & Thrill isn't just a restaurant—it’s a sanctuary for those who crave the primal roar of a wood-fired grill and the neon pulse of modern gaming. Founded in 2026, we set out to redefine the "Dinner and a Show" concept.
+                </p>
+                <p>
+                    Every cut of meat we serve is hand-selected and seared at 800°F to lock in flavors that are as bold as our atmosphere.
+                </p>
+            </div>
+            <div class="story-image">
+                <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&q=80&w=800" alt="Grilling Steak">
+            </div>
+        </div>
+
+        <div class="values-grid">
+            <div class="value-card">
+                <h3>The Grill</h3>
+                <p>Authentic hickory and mesquite wood-fire cooking. No shortcuts, just smoke.</p>
+            </div>
+            <div class="value-card">
+                <h3>The Thrill</h3>
+                <p>Integrated gaming experiences that turn a meal into a quest for high scores.</p>
+            </div>
+            <div class="value-card">
+                <h3>The Vibe</h3>
+                <p>A fusion of industrial steakhouse and cyberpunk lounge aesthetics.</p>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h3>📍 COMMAND CENTER</h3>
+            <div class="contact-details">
+                <p><strong>HQ:</strong> Barangay San Antonio De Padua 2, Dasmariñas, Cavite</p>
+                <p><strong>OPERATIONS:</strong> 10:00 AM – 10:00 PM DAILY</p>
+                <p><strong>SECURE LINE:</strong> 0912-345-6789</p>
+            </div>
+
+            <div class="btn-group">
+                <a href="menu.html" class="btn">🍔 Scan Menu</a>
+                <a href="game.html" class="btn">🎮 Enter Game Zone</a>
+            </div>
+
+            <div class="map-wrapper">
+                <iframe 
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15463.92131924513!2d120.9419163!3d14.3149457!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3397d456789abcde%3A0x1234567890abcdef!2sSan%20Antonio%20de%20Padua%20II%2C%20Dasmari%C3%B1as%2C%20Cavite!5e0!3m2!1sen!2sph!4v1715000000000!5m2!1sen!2sph" 
+                    width="100%" 
+                    height="100%" 
+                    style="border:0;" 
+                    allowfullscreen="" 
+                    loading="lazy" 
+                    referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+            </div>
+        </div>
+
+    </div>
+
+    <footer style="text-align: center; padding: 40px; color: #475569; font-size: 0.8rem;">
+        © 2026 GRILL & THRILL | ALL SYSTEMS OPERATIONAL
+    </footer>
+
+</body>
+</html>
+```
